@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎈 André Brinquedos | Aluguel de Brinquedos 🎪</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <style>
+        :root {
+            --azul-alegre: #0077b6;
+            --amarelo-fundo: #fffde7;
+            --laranja-destaque: #ff9f1c;
+            --verde-whatsapp: #25d366;
+            --rosa-destaque: #ff3366;
+            --cor-encomenda: #7209b7;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--amarelo-fundo); margin: 0; padding: 10px; color: #333; }
+        .header { background: var(--azul-alegre); color: #fff; padding: 12px; text-align: center; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .header h1 { font-size: 1.6em; margin: 5px 0; }
+      
+        .marquee { background: var(--laranja-destaque); color: white; padding: 10px; border-radius: 8px; overflow: hidden; white-space: nowrap; margin: 10px 0; font-weight: bold; }
+        .marquee span { display: inline-block; padding-left: 100%; animation: marquee 20s linear infinite; }
+        @keyframes marquee { 0% { transform: translate(0, 0); } 100% { transform: translate(-100%, 0); } }
+
+        #banner { width: 100%; height: 250px; background-size: cover; background-position: center; background-repeat: no-repeat; margin: 15px 0; border-radius: 12px; border: 3px solid var(--azul-alegre); transition: background 1s ease-in-out; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+      
+        /* Estilo padrão de 8 categorias em 4 colunas (4 em cima, 4 embaixo) */
+        .categorias { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 15px; }
+        .cat-btn {
+            background: #ffffff;
+            padding: 10px 2px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .cat-btn.active { background: var(--laranja-destaque) !important; color: white !important; border-color: var(--laranja-destaque); }
+
+        .busca-input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            outline: none;
+            font-size: 15px;
+        }
+
+        .secao-encomendas { background: #f3e5f5; padding: 15px; border-radius: 12px; border: 2px dashed var(--cor-encomenda); text-align: center; margin-top: 20px; }
+      
+        .container-produtos { display: flex; flex-wrap: wrap; justify-content: center; }
+      
+        .card { background: #fff; width: 45%; min-width: 140px; margin: 2%; padding: 12px; border-left: 6px solid var(--rosa-destaque); border-radius: 12px; box-shadow: 2px 4px 10px rgba(0,0,0,0.1); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center; }
+      
+        .card img { width: 100%; height: 150px; object-fit: contain; background-color: #f9f9f9; border-radius: 8px; margin-bottom: 10px; }
+      
+        .carrinho { background: #ffffff; padding: 20px; border-radius: 12px; border: 2px solid var(--azul-alegre); margin-top: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .btn { background: var(--azul-alegre); color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 8px; font-weight: bold; width: 100%; margin-top: 10px; transition: 0.2s; }
+        .btn:hover { opacity: 0.9; }
+        .btn-whatsapp { background: var(--verde-whatsapp); color: white; }
+        .btn-encomenda { background: var(--cor-encomenda); color: white; }
+        .lixeira { cursor: pointer; color: red; font-size: 1.2em; margin-left: 10px; }
+      
+        input, select { padding: 10px; margin: 5px 0; width: 100%; box-sizing: border-box; border-radius: 8px; border: 1px solid #ccc; font-size: 15px; }
+      
+        .controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
+      
+        @media (min-width: 768px) { .card { width: 30%; } }
+    </style>
+</head>
+<body>
+
+<div class="header"><h1>🎈 André Brinquedos | Aluguel de Brinquedos 🎪</h1></div>
+
+<div class="marquee"><span>🎉 Camas Elásticas, Piscinas de Bolinhas & Infláveis | A alegria garantida para a sua festa! | Reserve já a sua data! 🚀</span></div>
+
+<div id="banner"></div>
+
+<!-- 8 Botões de Categoria (4 em cima, 4 embaixo) -->
+<div class="categorias">
+    <button class="cat-btn active" onclick="filtrarCategoria('todos', this)">✨ TODOS</button>
+    <button class="cat-btn" onclick="filtrarCategoria('inflaveis', this)">🎈 INFLÁVEIS</button>
+    <button class="cat-btn" onclick="filtrarCategoria('aquaticos', this)">🌊 AQUÁTICOS</button>
+    <button class="cat-btn" onclick="filtrarCategoria('eletronicos', this)">🕹️ ELETRÔNICOS</button>
+    <button class="cat-btn" onclick="filtrarCategoria('tobogas', this)">🛝 TOBOGÃS</button>
+    <button class="cat-btn" onclick="filtrarCategoria('camas', this)">🤸 CAMAS</button>
+    <button class="cat-btn" onclick="filtrarCategoria('combos', this)">🎁 COMBOS</button>
+    <button class="cat-btn" onclick="filtrarCategoria('outros', this)">📦 OUTROS</button>
+</div>
+
+<input type="text" id="busca" class="busca-input" placeholder="🔍 Buscar brinquedos e infláveis..." onkeyup="filtrarBusca()">
+<div class="container-produtos" id="lista-produtos"></div>
+
+<div class="carrinho">
+    <h2>🛒 Meu Carrinho / Reserva</h2>
+    <div id="itens-carrinho"></div>
+    <p>📦 Subtotal: R$ <span id="subtotal-carrinho">0.00</span></p>
+    <p id="taxa-entrega-display" style="display:none;">🚚 Taxa de Frete/Entrega: R$ 3.00</p>
+    <h3>🖨️ Total Final: R$ <span id="total-carrinho">0.00</span></h3>
+  
+    <input type="text" id="nomeCliente" placeholder="👤 Seu Nome Completo">
+   
+    <label for="dataFesta" style="font-weight: bold; font-size: 0.9em; display: block; margin-top: 8px;">📅 Data da Festa:</label>
+    <input type="date" id="dataFesta">
+
+    <label for="horaFesta" style="font-weight: bold; font-size: 0.9em; display: block; margin-top: 8px;">⏰ Horário da Festa:</label>
+    <input type="time" id="horaFesta">
+  
+    <select id="atendenteCarrinho">
+        <option value="5512991373655">👦🏻 André</option>
+        <option value="5512981488808">👦🏻 Celso</option>
+    </select>
+
+    <select id="tipoEntrega" onchange="atualizarTotal()">
+        <option value="entrega">🚚 Entrega e Montagem</option>
+        <option value="retirada">🏠 Retirada no Local</option>
+    </select>
+  
+    <input type="text" id="endereco" placeholder="📍 Endereço do Evento / Festa">
+  
+    <select id="formaPgto" onchange="toggleTroco()">
+        <option value="Pix">🔑 Pix</option>
+        <option value="Cartão">💳 Cartão</option>
+        <option value="Dinheiro">💰 Dinheiro</option>
+    </select>
+    <input type="text" id="troco" placeholder="💵 Troco para quanto?" style="display:none;">
+  
+    <button class="btn btn-whatsapp" onclick="finalizarPedido()">🎉 Enviar Reserva no WhatsApp 🚀</button>
+</div>
+
+<div class="secao-encomendas">
+    <h3>🎪 Precisa de um pacote especial ou festa temática?</h3>
+    <p>Fale diretamente conosco para combinar combos e eventos grandes!</p>
+  
+    <select id="atendenteEncomenda">
+        <option value="5512991373655">👦🏻 André</option>
+        <option value="5512981488808">👦🏻 Celso</option>
+    </select>
+
+    <button class="btn btn-encomenda" onclick="encomendaWhatsApp()">💬 Falar sobre Pacote de Brinquedos</button>
+</div>
+
+<script>
+    let carrinho = {};
+    let produtos = [];
+    let imagensBanner = [];
+    let indiceBanner = 0;
+    let categoriaSelecionada = 'todos';
+
+    function limparTexto(t) {
+        return t ? t.toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim() : "";
+    }
+
+    function toggleTroco() {
+        document.getElementById('troco').style.display = document.getElementById('formaPgto').value === 'Dinheiro' ? 'block' : 'none';
+    }
+
+    function encomendaWhatsApp() {
+        const tel = document.getElementById('atendenteEncomenda').value;
+        const msg = encodeURIComponent("✨ *Olá!* Gostaria de consultar a disponibilidade de pacotes de brinquedos especiais para a minha festa. Poderia me ajudar? 🎪🎈");
+        window.open(`https://wa.me/${tel}?text=${msg}`);
+    }
+
+    const urlProdutos = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSUouR7aZinzG89UiObrjkpLZCoZmdmi8QzBVjHe99i8q2IVEBe7to7LV_tVXrYZxOPl4zSJa9DxNtg/pub?gid=0&single=true&output=csv";
+    const urlBanner = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSUouR7aZinzG89UiObrjkpLZCoZmdmi8QzBVjHe99i8q2IVEBe7to7LV_tVXrYZxOPl4zSJa9DxNtg/pub?gid=1625100572&single=true&output=csv";
+
+    Papa.parse(urlProdutos, {
+        download: true, header: true, complete: (res) => { produtos = res.data; renderizarProdutos(produtos); }
+    });
+
+    Papa.parse(urlBanner, {
+        download: true, header: true, complete: (res) => {
+            imagensBanner = res.data.map(i => i['Imagem (URL)']).filter(Boolean);
+            if (imagensBanner.length > 0) {
+                setInterval(() => {
+                    document.getElementById('banner').style.backgroundImage = `url('${imagensBanner[indiceBanner]}')`;
+                    indiceBanner = (indiceBanner + 1) % imagensBanner.length;
+                }, 3000);
+            }
+        }
+    });
+
+    function renderizarProdutos(lista) {
+        const div = document.getElementById('lista-produtos');
+        div.innerHTML = lista.map(p => `
+            <div class="card">
+                <img src="${p['Imagem (URL)']}" alt="${p['Nome do Produto']}">
+                <h3>${p['Nome do Produto']}</h3>
+                ${p['Categoria'] ? `<small style="color: #0077b6; font-weight: bold;">📁 ${p['Categoria']}</small>` : ''}
+                <p>📝 ${p['Descrição']}</p>
+                <p>💰 <b>R$ ${p['Preço']}</b></p>
+                <div class="controls">
+                    <button class="btn" onclick="alterarQtd('${p['Nome do Produto'].replace(/'/g, "\\'")}', ${p['Preço']}, -1)">➖</button>
+                    <span id="qtd-${p['Nome do Produto']}">0</span>
+                    <button class="btn" onclick="alterarQtd('${p['Nome do Produto'].replace(/'/g, "\\'")}', ${p['Preço']}, 1)">➕</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function alterarQtd(nome, preco, delta) {
+        if (!carrinho[nome]) carrinho[nome] = { qtd: 0, preco: parseFloat(preco) };
+        carrinho[nome].qtd = Math.max(0, carrinho[nome].qtd + delta);
+        if (document.getElementById(`qtd-${nome}`)) document.getElementById(`qtd-${nome}`).innerText = carrinho[nome].qtd;
+        if (carrinho[nome].qtd === 0) delete carrinho[nome];
+        atualizarTotal();
+    }
+
+    function atualizarTotal() {
+        const div = document.getElementById('itens-carrinho');
+        const tipo = document.getElementById('tipoEntrega').value;
+        document.getElementById('endereco').style.display = (tipo === 'entrega') ? 'block' : 'none';
+        document.getElementById('taxa-entrega-display').style.display = (tipo === 'entrega') ? 'block' : 'none';
+
+        let subtotal = 0;
+        div.innerHTML = Object.keys(carrinho).map(nome => {
+            let item = carrinho[nome];
+            subtotal += item.qtd * item.preco;
+            return `<p>• ${nome} (x${item.qtd}) - R$ ${(item.qtd * item.preco).toFixed(2)}
+                    <span class="lixeira" onclick="removerItem('${nome}')">🗑️</span></p>`;
+        }).join('');
+
+        let total = subtotal;
+        if (tipo === 'entrega') total += 3.00;
+
+        document.getElementById('subtotal-carrinho').innerText = subtotal.toFixed(2);
+        document.getElementById('total-carrinho').innerText = total.toFixed(2);
+    }
+
+    function removerItem(nome) {
+        delete carrinho[nome];
+        if(document.getElementById(`qtd-${nome}`)) document.getElementById(`qtd-${nome}`).innerText = "0";
+        atualizarTotal();
+    }
+
+    function finalizarPedido() {
+        let tel = document.getElementById('atendenteCarrinho').value;
+        let subtotal = document.getElementById('subtotal-carrinho').innerText;
+        let total = document.getElementById('total-carrinho').innerText;
+       
+        let dataInput = document.getElementById('dataFesta').value;
+        let dataFormatada = dataInput ? dataInput.split('-').reverse().join('/') : 'Não informada';
+        let horaFesta = document.getElementById('horaFesta').value || 'Não informado';
+       
+        let msg = `🎈 *NOVA RESERVA - ALEGRIA FESTAS* 🎈\n\n`;
+        msg += `👤 *Cliente:* ${document.getElementById('nomeCliente').value}\n`;
+        msg += `📅 *Data da Festa:* ${dataFormatada}\n`;
+        msg += `⏰ *Horário:* ${horaFesta}\n\n`;
+        msg += `🛒 *Brinquedos Solicitados:*\n` + Object.keys(carrinho).map(n => `• ${n} (x${carrinho[n].qtd})`).join('\n');
+        msg += `\n\n📦 *Subtotal:* R$ ${subtotal}`;
+       
+        const tipo = document.getElementById('tipoEntrega').value;
+        if(tipo === 'entrega') {
+            msg += `\n🚚 *Taxa de Entrega/Montagem:* R$ 3.00`;
+            msg += `\n📍 *Endereço do Evento:* ${document.getElementById('endereco').value}`;
+        } else {
+            msg += `\n🏠 *Modalidade:* Retirada no Local`;
+        }
+       
+        msg += `\n\n💵 *TOTAL FINAL: R$ ${total}*`;
+        msg += `\n💳 *Forma de Pagamento:* ${document.getElementById('formaPgto').value}`;
+        if(document.getElementById('formaPgto').value === 'Dinheiro') {
+            msg += `\n💰 *Troco para:* R$ ${document.getElementById('troco').value}`;
+        }
+       
+        msg += `\n\n✨ _Reserva gerada pelo aplicativo de reservas!_ 🚀`;
+       
+        window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`);
+    }
+
+    function filtrarCategoria(cat, btn) {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        categoriaSelecionada = cat;
+        aplicarFiltrosGerais();
+    }
+
+    function filtrarBusca() {
+        aplicarFiltrosGerais();
+    }
+
+    function aplicarFiltrosGerais() {
+        const termoBusca = limparTexto(document.getElementById('busca').value);
+
+        const filtrados = produtos.filter(p => {
+            const nomeProd = limparTexto(p['Nome do Produto']);
+            const catProd = limparTexto(p['Categoria']);
+            const descProd = limparTexto(p['Descrição']);
+
+            let atendeCat = true;
+            if (categoriaSelecionada !== 'todos') {
+                if (categoriaSelecionada === 'outros') {
+                    atendeCat = !catProd || catProd.includes('outro');
+                } else {
+                    atendeCat = catProd.includes(categoriaSelecionada);
+                }
+            }
+
+            let atendeBusca = true;
+            if (termoBusca.length > 0) {
+                atendeBusca = nomeProd.includes(termoBusca) || catProd.includes(termoBusca) || descProd.includes(termoBusca);
+            }
+
+            return atendeCat && atendeBusca;
+        });
+
+        renderizarProdutos(filtrados);
+    }
+</script>
+</body>
+</html>
+
+ 
